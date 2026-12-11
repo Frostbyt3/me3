@@ -123,6 +123,15 @@ pub fn hook_heap_allocators(
     match attach_config.game {
         Game::DarkSouls3 => patch_ds3(exe),
         Game::Sekiro => patch_sdt(exe),
+        // Elden Ring 1.17.2 needs the original graphics cleanup before heap teardown.
+        Game::EldenRing
+            if exe
+                .version()
+                .is_ok_and(|version| (version.major, version.minor, version.patch) == (1, 17, 2)) =>
+        {
+            info!("preserving Elden Ring graphics cleanup with the allocator patch");
+            Ok(())
+        }
         Game::EldenRing => patch_er(class_map),
         _ => unreachable!("allocator hooking is not supported"),
     }?;
