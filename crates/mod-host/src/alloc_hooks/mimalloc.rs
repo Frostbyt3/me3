@@ -13,7 +13,8 @@ use std::{
 
 use libmimalloc_sys::{
     mi_arena_id_t, mi_free, mi_heap_malloc_aligned, mi_heap_new_in_arena, mi_heap_realloc_aligned,
-    mi_heap_t, mi_malloc_aligned, mi_manage_os_memory_ex, mi_option_set, mi_usable_size,
+    mi_heap_t, mi_malloc_aligned, mi_manage_os_memory_ex, mi_option_purge_decommits, mi_option_set,
+    mi_usable_size, mi_version,
 };
 use me3_mod_host_types::{
     alloc::{DlAllocator, DlAllocatorVtable, DlHeapDirection},
@@ -79,7 +80,7 @@ static mut MI_HEAP: LazyLock<*mut mi_heap_t> = LazyLock::new(|| unsafe {
     // because of use-after-free and OOB access bugs. This is especially important in Sekiro,
     // which consistently causes OOB reads in a certain `GXFlverMaterial` function (these reads
     // may cross page boundaries and segfault on a decommitted page when this option is "1").
-    let mi_option_purge_decommits = 5;
+    tracing::info!(version = mi_version(), "initializing mimalloc arena");
     mi_option_set(mi_option_purge_decommits, 0);
 
     // Assuming an overcommit system, numbers are based on how much memory the games already
